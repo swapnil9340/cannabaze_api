@@ -1,0 +1,21 @@
+{
+    "family": "task-apiCannabaze",
+    "containerDefinitions": [
+        {
+            "name": "api_cannabaze",
+            "image": "253490785584.dkr.ecr.us-east-1.amazonaws.com/api_cannabaze",  
+            "cpu": 1024,
+            "portMappings": [
+                {
+                    "containerPort": 8000,
+                    "hostPort": 8000,
+                    "protocol": "tcp"
+                }
+            ]
+        }
+    ],
+    "executionRoleArn": "arn:aws:iam::253490785584:role/ecsTaskExecutionRole", // Use a role suitable for your ECS task
+    "networkMode": "awsvpc",
+    "cpu": "1024",
+    "memory": "2048"
+}

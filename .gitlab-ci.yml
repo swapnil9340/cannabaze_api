@@ -1,0 +1,41 @@
+stages:
+  - build_push
+  - deploy
+
+services:
+  - docker:dind
+
+variables:
+  IMAGE_USER: "msawood"
+  DOCKER_IMAGE: "docker:latest"
+  IMAGE_NAME: "api_cannabaze"
+
+
+build_push:
+  image: $DOCKER_IMAGE
+  stage: build_push
+  variables:
+    DOCKER_DRIVER: overlay2
+  script:
+    - docker login -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD"
+    - docker build -t $IMAGE_USER/$IMAGE_NAME:$CI_COMMIT_SHA .
+    - docker tag $IMAGE_USER/$IMAGE_NAME:$CI_COMMIT_SHA $IMAGE_USER/$IMAGE_NAME:main
+    - docker push $IMAGE_USER/$IMAGE_NAME:$CI_COMMIT_SHA
+    - docker push $IMAGE_USER/$IMAGE_NAME:main
+  only:
+    - main
+
+deploy-job:
+  stage: deploy
+  image: python:3.9
+  variables:
+    AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+    AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+    AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+  script:
+    - pip install awscli
+    - aws ecs update-service --cluster $CLUSTER --service $SERVICE --force-new-deployment
+  dependencies:
+    - build_push
+  only: 
+    - main

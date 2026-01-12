@@ -1,0 +1,15 @@
+temp.json
+temp.txt
+.env
+venv/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore database and media files
+db.sqlite3
+media/
+
+# Ignore any other unwanted files or directories
+*.log
